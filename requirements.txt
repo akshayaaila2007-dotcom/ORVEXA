@@ -1,0 +1,10 @@
+streamlit
+python-dotenv
+requests
+autogen-agentchat==0.7.5
+autogen-core==0.7.5
+autogen-ext[openai,langchain]==0.7.5
+langchain-tavily
+pydantic
+pytest
+reportlab
