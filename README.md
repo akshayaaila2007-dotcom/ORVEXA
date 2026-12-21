@@ -6,6 +6,8 @@ ORVEXA is an AI-powered Travel Planning and Optimisation Platform that helps use
 
 Built using Python, Streamlit, AutoGen and Groq AI, ORVEXA simplifies travel planning by bringing destination research, itinerary generation, budget estimation and travel recommendations together in one application.
 
+live server:https://orvexa-fuout54kybhagwtcv2kfje.streamlit.app/
+
 ## ✨ Features
 
 - **🤖 Multi-Agent Collaboration:** Travel Planner and Researcher agents collaborate using AutoGen.
