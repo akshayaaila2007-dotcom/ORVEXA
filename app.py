@@ -13,9 +13,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from teams.travel_team import create_travel_team
-
-
+from teams.travel_team import (
+    create_research_team,
+    create_planning_team
+)
 # ============================================================
 # PAGE CONFIGURATION
 # ============================================================
@@ -486,143 +487,90 @@ def run_async_task(coroutine):
             raise
 
 
+
 async def generate_plan_async(prompt):
-    team = create_travel_team()
+    # Stage 1: Research
+    research_team = create_research_team()
+    research_result = await research_team.run(task=prompt)
 
-    result = await team.run(task=prompt)
+    research_messages = []
 
-    messages = getattr(result, "messages", [])
-
-    debug = []
-
-    for message in messages:
+    for message in getattr(research_result, "messages", []):
         content = getattr(message, "content", "")
 
         if isinstance(content, str) and content.strip():
+            research_messages.append(content.strip())
+
+    research_text = "\n\n".join(research_messages)
+
+    if not research_text:
+        raise RuntimeError(
+            "Travel research did not return usable information."
+        )
+
+    # Stage 2: Generate the final travel plan
+    planning_team = create_planning_team()
+
+    planning_prompt = f"""
+TRAVELLER DETAILS:
+{prompt}
+
+RESEARCH FINDINGS:
+{research_text}
+
+Create the complete travel plan using your system instructions.
+Do not display raw research output.
+"""
+
+    planning_result = await planning_team.run(task=planning_prompt)
+
+    final_messages = []
+    debug = []
+
+    for message in getattr(planning_result, "messages", []):
+        content = getattr(message, "content", "")
+
+        if isinstance(content, str) and content.strip():
+            final_messages.append(content.strip())
             debug.append(
                 f"{getattr(message, 'source', 'agent')}:\n{content}"
             )
 
-    usable_messages = []
-
-    for message in messages:
-        content = getattr(message, "content", "")
-
-        if isinstance(content, str) and content.strip():
-            usable_messages.append(content.strip())
-
-    if not usable_messages:
+    if not final_messages:
         raise RuntimeError(
-            "The AI team did not return a usable travel plan."
+            "The travel planner did not generate a final plan."
         )
 
-    return usable_messages[-1], debug
-
+    return final_messages[-1], debug
 
 # ============================================================
 # PROMPT BUILDER
 # ============================================================
-
 def build_prompt(details):
+    """Send only user travel details.
+    All planning instructions are defined in planner.py.
+    """
 
     return f"""
-You are ORVEXA, an expert AI travel planner.
+Plan a trip using these traveller details:
 
-Create a complete, practical and visually organized travel plan.
-
-TRAVELLER DETAILS:
-
-Starting location: {details['origin']}
+Origin: {details['origin']}
 Destination: {details['destination']}
-Departure date: {details['departure']}
-Return date: {details['return']}
+Departure: {details['departure']}
+Return: {details['return']}
 Duration: {details['duration']} days
-Number of travellers: {details['travellers']}
+Travellers: {details['travellers']}
 Total group budget: INR {details['budget']}
 Transport preference: {details['transport']}
 Travel style: {details['style']}
-Accommodation preference: {details['accommodation']}
+Accommodation: {details['accommodation']}
 Additional preferences: {details['preferences']}
 
-IMPORTANT INSTRUCTIONS:
-
-1. Respect the user's total group budget.
-2. Use the requested dates and duration.
-3. Provide realistic travel suggestions.
-4. Do not invent confirmed bookings, hotel availability,
-   transport schedules or exact live prices.
-5. Mark uncertain prices as estimates.
-6. Give practical suggestions for the selected destination.
-7. Keep the answer concise, structured and useful.
-8. Do not use HTML.
-9. Do not use Markdown tables.
-10. Make the plan easy to display in a travel dashboard.
-
-USE THESE EXACT SECTION HEADINGS:
-
-Trip Overview
-
-Destination Highlights
-
-Day-Wise Itinerary
-
-Journey Connections
-
-Accommodation
-
-Food Recommendations
-
-Budget Breakdown
-
-Travel Tips
-
-IMAGE SEARCH KEYWORDS
-
-MAP LOCATIONS
-
-CONTENT REQUIREMENTS:
-
-Trip Overview:
-Give a short introduction, destination, duration and trip summary.
-
-Destination Highlights:
-Suggest important attractions and experiences.
-
-Day-Wise Itinerary:
-Organize activities day by day.
-Include morning, afternoon and evening suggestions.
-Include food suggestions and approximate daily expenses.
-
-Journey Connections:
-Explain practical ways to travel from the starting location
-to the destination and between major locations.
-
-Accommodation:
-Suggest suitable accommodation areas and types.
-Do not claim availability or confirmed prices.
-
-Food Recommendations:
-Suggest local dishes and food experiences.
-
-Budget Breakdown:
-Include transport, accommodation, food, activities,
-local travel and miscellaneous expenses.
-The total must be mathematically consistent with the group budget.
-Clearly distinguish estimates from verified prices.
-
-Travel Tips:
-Include weather, packing, safety, local transport and useful advice.
-
-IMAGE SEARCH KEYWORDS:
-Provide 4 to 6 image-search phrases related to the destination.
-
-MAP LOCATIONS:
-List important places in the recommended visit order.
-
-Finish the final response with the word stop.
+Follow your ORVEXA system instructions.
+Research relevant information and create the complete
+travel plan using the required output headings.
+Clearly distinguish verified information from estimates.
 """
-
-
 # ============================================================
 # RESPONSE CLEANING AND SECTION EXTRACTION
 # ============================================================
