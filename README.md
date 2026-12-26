@@ -12,6 +12,7 @@ A single-homepage AI travel planner built with Streamlit and a LangGraph multi-a
 - Route and transport guidance. Bus/train/flight inventory and fares are **not** guaranteed by the current API set; the app links to external sources for live checks rather than inventing schedules or prices.
 - Downloadable PDF itinerary after a plan is generated.
 - No artificial application-side daily generation counter or expiry timer. External API providers can still enforce quotas, rate limits, or outages.
+LIVE SERVER:https://orvexa-fuout54kybhagwtcv2kfje.streamlit.app/
 
 ## Requirements
 
