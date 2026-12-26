@@ -1,120 +1,72 @@
-# ✈️ ORVEXA – AI Travel Planning and Optimisation Platform
+# ORVEXA — Discover More. Explore Further. Travel Smarter.
 
-**Discover More. Explore Further. Travel Smarter.**
+A single-homepage AI travel planner built with Streamlit and a LangGraph multi-agent planning workflow.
 
-ORVEXA is an AI-powered Travel Planning and Optimisation Platform that helps users create personalized travel itineraries through multi-agent collaboration, real-time web research and intelligent travel recommendations.
+## What the app includes
 
-Built using Python, Streamlit, AutoGen and Groq AI, ORVEXA simplifies travel planning by bringing destination research, itinerary generation, budget estimation and travel recommendations together in one application.
+- One clean public homepage — no login, registration, authentication, or crowded sidebar.
+- Trip form for origin, destination, dates, duration, travellers, budget, travel style, and preferred transport.
+- AI-assisted day-wise itinerary generation, destination research, route insights, budget estimates, and weather context.
+- Destination photography from Wikipedia's original image where available; graceful fallback if image services are offline.
+- Attraction discovery includes common local temples/worship places and public gardens even when OpenStreetMap records do not include Wikipedia tags.
+- Route and transport guidance. Bus/train/flight inventory and fares are **not** guaranteed by the current API set; the app links to external sources for live checks rather than inventing schedules or prices.
+- Downloadable PDF itinerary after a plan is generated.
+- No artificial application-side daily generation counter or expiry timer. External API providers can still enforce quotas, rate limits, or outages.
 
-  LIVE SERVER:
-      https://orvexa-fuout54kybhagwtcv2kfje.streamlit.app/
+## Requirements
 
-## ✨ Features
+- Python 3.11 or newer (Python 3.12 is supported).
+- Internet connection for AI and external destination/routing/weather data.
+- API keys: Groq is the primary AI provider. OpenWeather and OpenRouteService are optional integrations; OSRM fallback is enabled by default.
 
-- **🤖 Multi-Agent Collaboration:** Travel Planner and Researcher agents collaborate using AutoGen.
-- **🔍 Real-Time Web Research:** Uses Tavily Search to gather relevant travel information.
-- **🗓️ Personalized Itineraries:** Generates detailed day-wise travel plans.
-- **🏨 Accommodation Recommendations:** Provides accommodation suggestions based on travel preferences.
-- **🍽️ Food and Experience Recommendations:** Suggests restaurants, local food and activities.
-- **💰 Budget Estimation:** Provides estimated group travel budgets and expense breakdowns.
-- **📍 Route Exploration:** Provides Google Maps links for routes and suggested destinations.
-- **📸 Destination Photos:** Helps users explore destination images.
-- **📄 PDF Generation:** Downloads professionally formatted travel plans.
-- **🎨 Interactive Interface:** Modern Streamlit interface with a dark-themed ORVEXA design.
+## Windows quick start
 
-## 🏗️ System Architecture
+1. Extract the ZIP into a folder, for example `C:\Users\user\Desktop\ORVEXA`.
+2. Keep your existing `.env` file when replacing the old project. If you do not have one, copy `.env.example` to `.env`.
+3. Open `.env` in Notepad and enter your keys:
+   - `GROQ_API_KEY=...`
+   - `OPENWEATHER_API_KEY=...`
+   - `ORS_API_KEY=...`
+4. Double-click `start_orvexa.bat`, or run these commands in PowerShell from the project folder:
 
-ORVEXA uses a multi-agent architecture powered by AutoGen.
-
-### Specialized Agents
-
-**1. Travel Planner Agent**
-- Understands user travel requirements.
-- Researches destinations using Tavily.
-- Creates personalized travel itineraries.
-- Provides budget and accommodation recommendations.
-
-**2. Researcher Agent**
-- Reviews travel information.
-- Provides supplementary research.
-- Improves the completeness of generated travel plans.
-
-**Team Workflow:** The agents collaborate through a Round-Robin team workflow to generate comprehensive travel plans.
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Web application interface |
-| AutoGen v0.4 | Multi-agent orchestration |
-| Groq API | AI model integration |
-| GPT-OSS-120B | Language model |
-| Tavily Search | Real-time web research |
-| LangChain | Search tool integration |
-| ReportLab | PDF generation |
-| Google Maps | Route exploration |
-
-## 📁 Project Structure
-
-```text
-ORVEXA/
-│
-├── agents/
-│   ├── planner.py
-│   └── researcher.py
-│
-├── config/
-│   └── settings.py
-│
-├── models/
-│   └── openAIModel.py
-│
-├── teams/
-│   └── travel_team.py
-│
-├── utils/
-│   └── tools.py
-│
-├── app.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 -m streamlit run app.py
 ```
 
-## 🚀 Installation and Setup
+If your Windows Python launcher is unavailable, use your explicit Python executable instead:
 
-### 1. Clone the Repository
-
-```bash
-git clone <your-repository-url>
-cd ORVEXA
+```powershell
+& 'C:\Users\user\AppData\Local\Programs\Python\Python312\python.exe' -m pip install -r requirements.txt
+& 'C:\Users\user\AppData\Local\Programs\Python\Python312\python.exe' -m streamlit run app.py
 ```
 
-### 2. Create a Virtual Environment
+## API configuration
 
-```bash
-python -m venv venv
+The `.env.example` file contains every supported setting. The actual `.env` is intentionally excluded from this ZIP and Git. Never share API keys in screenshots, chat, or source control.
+
+- `LLM_PROVIDER=groq`
+- `GROQ_API_KEY` — required for AI generation.
+- `OPENWEATHER_API_KEY` — optional weather integration.
+- `ORS_API_KEY` — optional OpenRouteService routing; OSRM fallback is enabled by default.
+- Gemini is optional and not required when Groq is selected.
+
+## Notes on data quality
+
+ORVEXA separates retrieved/verified data from AI suggestions and estimates in the plan. Transport operators' current availability, schedules, and ticket prices must be checked directly before booking. API provider quotas and service availability are outside the application's control.
+
+## Project structure
+
+- `app.py` — single-page application entry point.
+- `pages/home.py` — homepage, trip form, result presentation, and PDF download.
+- `agents/` — LangGraph travel-planning agents.
+- `services/` — Groq/Gemini REST clients, weather, routing, geocoding, places, and destination data.
+- `components/` — reusable plan renderers and styling.
+- `utils/pdf_generator.py` — PDF itinerary export.
+- `data/destinations_seed.json` — curated destination reference data.
+
+## Run tests
+
+```powershell
+py -3 -m pytest -q
 ```
-
-Activate it on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure API Keys
-
-Create a `.env` file in the project root directory.
-
-```env
-GRO
-
-- Check the AutoGen documentation: [AutoGen Docs](https://microsoft.github.io/autogen/)
-- Review Tavily API documentation: [Tavily Docs](https://docs.tavily.com/)
